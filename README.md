@@ -1,36 +1,112 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CreatorFlow AI
 
-## Getting Started
+MVP web app para **gerar roteiros de YouTube** com IA e **visualizar/copiar** o resultado.
 
-First, run the development server:
+## Stack
+
+- Next.js (App Router) + TypeScript
+- Tailwind CSS
+- OpenAI API
+- Supabase (Postgres)
+
+## Funcionalidades (MVP)
+
+- Formulário na home para gerar conteúdo (topic/niche/style/duration)
+- API `POST /api/projects` gera:
+  - **Título** do vídeo
+  - **Script** (intro, seções, conclusão)
+  - **Descrição SEO**
+  - **10 tags**
+- Salva o resultado no Supabase (`projects`)
+- Redireciona para `/projects/[id]` para ver e copiar tudo
+
+## Pré-requisitos
+
+- Node.js 20+
+- Conta no Supabase (projeto criado)
+- Chave da OpenAI
+
+## Configuração (do zero)
+
+### 1) Instalar dependências
+
+```bash
+npm install
+```
+
+### 2) Variáveis de ambiente
+
+Crie o arquivo `.env.local` (não commitado) a partir de `.env.example`.
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+SUPABASE_SERVICE_ROLE_KEY=eyJ...  # opcional (recomendado para produção)
+OPENAI_API_KEY=sk-...
+```
+
+### 3) Criar tabela no Supabase
+
+No Supabase Dashboard:
+
+- **SQL Editor** → **New query**
+- Cole o conteúdo de `supabase/migrations/001_create_projects_table.sql`
+- Execute
+
+> Observação: a migração habilita RLS e cria **políticas públicas apenas para SELECT/INSERT** (MVP). Antes de lançar, substitua por políticas por usuário (Auth).
+
+### 4) Rodar o app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse: `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts úteis
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **lint**:
 
-## Learn More
+```bash
+npm run lint
+```
 
-To learn more about Next.js, take a look at the following resources:
+- **build**:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- **testar credenciais** (OpenAI + Supabase):
 
-## Deploy on Vercel
+```bash
+npm run test:connections
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Estrutura de pastas (resumo)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `app/` – rotas e páginas (App Router)
+- `app/api/projects/route.ts` – gera conteúdo e salva no Supabase
+- `app/projects/[id]/page.tsx` – página de visualização do projeto
+- `components/ScriptDisplay.tsx` – UI do resultado (copiar título/script/descrição/tags)
+- `lib/openai/*` – cliente OpenAI
+- `lib/supabase/*` – clientes Supabase (browser/server)
+- `supabase/migrations/*` – SQL para tabela
+- `types/*` – tipos compartilhados
+
+## Segurança (importante)
+
+- **Nunca** commite `.env.local`.
+- Se uma chave vazou, **revogue/rotacione** imediatamente.
+- Para produção:
+  - adicionar autenticação (Supabase Auth)
+  - trocar políticas RLS públicas por políticas por usuário
+  - rate limit no endpoint `/api/projects`
+
+## Deploy
+
+Funciona bem na Vercel. Você precisa configurar as mesmas variáveis em **Project Settings → Environment Variables**.
+
+## Licença
+
+Defina uma licença no arquivo `LICENSE` antes de publicar.
